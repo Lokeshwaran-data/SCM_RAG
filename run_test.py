@@ -12,6 +12,7 @@ contracts = pd.read_csv("data/supplier_contracts.csv")
 
 def product_to_document(row):
     storage = row.get("Storage_Condition", row.get("Storage_Type", ""))
+    shelf_life = row.get("Shelf_Life_DAYS", row.get("Shelf_Life_Days", ""))
     content = f"""
 
 Product Information
@@ -24,7 +25,7 @@ Category : {row["Category"]}
 
 Brand : {row["Brand"]}
 
-Shelf Life : {row["Shelf_Life_Days"]}
+Shelf Life : {shelf_life}
 
 Storage : {storage}
 
