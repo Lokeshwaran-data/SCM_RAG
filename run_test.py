@@ -1,4 +1,6 @@
 import pandas as pd
+import os
+import json
 
 products = pd.read_csv("data/products.csv")
 suppliers = pd.read_csv("data/suppliers.csv")
@@ -250,3 +252,38 @@ print(contract_docs[0]["content"][:200])
 print("bom docs:", len(bom_docs))
 print(bom_docs[0]["metadata"])
 print(bom_docs[0]["content"][:200])
+
+
+# --- Embedding generation and export ---
+try:
+    from sentence_transformers import SentenceTransformer
+except Exception as e:
+    raise RuntimeError("sentence-transformers is required. Install with: pip install -U sentence-transformers")
+
+model = SentenceTransformer("all-MiniLM-L6-v2")
+
+datasets = {
+    "products": products_docs,
+    "suppliers": supplier_docs,
+    "warehouses": warehouse_docs,
+    "plants": plant_docs,
+    "customers": customer_docs,
+    "employees": employee_docs,
+    "contracts": contract_docs,
+    "bom": bom_docs,
+}
+
+os.makedirs("embeddings", exist_ok=True)
+
+for name, docs in datasets.items():
+    if not docs:
+        continue
+    contents = [d["content"] for d in docs]
+    # compute embeddings in batches
+    embeddings = model.encode(contents, show_progress_bar=False, convert_to_numpy=True)
+    out_path = os.path.join("embeddings", f"{name}.ndjson")
+    with open(out_path, "w", encoding="utf8") as f:
+        for doc, emb in zip(docs, embeddings):
+            out = {"content": doc["content"], "metadata": doc["metadata"], "embedding": emb.tolist()}
+            f.write(json.dumps(out, ensure_ascii=False) + "\n")
+    print(f"Wrote {len(docs)} embeddings to {out_path}")
