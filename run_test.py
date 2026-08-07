@@ -12,7 +12,7 @@ contracts = pd.read_csv("data/supplier_contracts.csv")
 
 def product_to_document(row):
     storage = row.get("Storage_Condition", row.get("Storage_Type", ""))
-    return f"""
+    content = f"""
 
 Product Information
 
@@ -31,14 +31,22 @@ Storage : {storage}
 Plant : {row["Plant_ID"]}
 
 """
+    metadata = {
+        "dataset": "products",
+        "product_id": row.get("Product_ID",""),
+        "category": row.get("Category",""),
+        "plant": row.get("Plant_ID",""),
+    }
+    return {"content": content, "metadata": metadata}
 
-documents = products.apply(product_to_document, axis=1).tolist()
-print("documents count:", len(documents))
-print(documents[0][:200])
+products_docs = products.apply(product_to_document, axis=1).tolist()
+print("products docs:", len(products_docs))
+print(products_docs[0]["metadata"])
+print(products_docs[0]["content"][:200])
 
 
 def supplier_to_document(row):
-    return f"""
+    content = f"""
 Supplier Information
 
 Supplier ID : {row.get('Supplier_ID','')}
@@ -53,9 +61,16 @@ Description : {row.get('Supplier_Description','')}
 Capabilities : {row.get('Capabilities','')}
 Certifications : {row.get('Certifications','')}
 """
+    metadata = {
+        "dataset": "suppliers",
+        "supplier_id": row.get("Supplier_ID",""),
+        "category": row.get("Supplier_Category",""),
+        "city": row.get("City",""),
+    }
+    return {"content": content, "metadata": metadata}
 
 def warehouse_to_document(row):
-    return f"""
+    content = f"""
 Warehouse Information
 
 Warehouse ID : {row.get('Warehouse_ID','')}
@@ -68,9 +83,16 @@ Temperature Zone : {row.get('Temperature_Zone','')}
 Inventory Policy : {row.get('Inventory_Policy','')}
 Manager : {row.get('Warehouse_Manager','')}
 """
+    metadata = {
+        "dataset": "warehouses",
+        "warehouse_id": row.get("Warehouse_ID",""),
+        "warehouse_type": row.get("Warehouse_Type",""),
+        "plant_id": row.get("Plant_ID",""),
+    }
+    return {"content": content, "metadata": metadata}
 
 def plant_to_document(row):
-    return f"""
+    content = f"""
 Plant Information
 
 Plant ID : {row.get('Plant_ID','')}
@@ -85,9 +107,16 @@ Annual Capacity : {row.get('Annual_Capacity','')}
 Plant Manager : {row.get('Plant_Manager','')}
 Operations Manager : {row.get('Operations_Manager','')}
 """
+    metadata = {
+        "dataset": "plants",
+        "plant_id": row.get("Plant_ID",""),
+        "plant_name": row.get("Plant_Name",""),
+        "specialization": row.get("Specialization",""),
+    }
+    return {"content": content, "metadata": metadata}
 
 def customer_to_document(row):
-    return f"""
+    content = f"""
 Customer Information
 
 Customer ID : {row.get('Customer_ID','')}
@@ -103,9 +132,16 @@ Annual Revenue : {row.get('Annual_Revenue','')}
 Credit Risk : {row.get('Credit_Risk','')}
 Overall Risk : {row.get('Overall_Risk','')}
 """
+    metadata = {
+        "dataset": "customers",
+        "customer_id": row.get("Customer_ID",""),
+        "customer_name": row.get("Customer_Name",""),
+        "preferred_warehouse": row.get("Preferred_Warehouse_ID",""),
+    }
+    return {"content": content, "metadata": metadata}
 
 def employee_to_document(row):
-    return f"""
+    content = f"""
 Employee Information
 
 Employee ID : {row.get('Employee_ID','')}
@@ -121,9 +157,16 @@ Experience Years : {row.get('Experience_Years','')}
 Skills : {row.get('Skills','')}
 Performance Rating : {row.get('Performance_Rating','')}
 """
+    metadata = {
+        "dataset": "employees",
+        "employee_id": row.get("Employee_ID",""),
+        "full_name": row.get("Full_Name",""),
+        "department": row.get("Department",""),
+    }
+    return {"content": content, "metadata": metadata}
 
 def contract_to_document(row):
-    return f"""
+    content = f"""
 Contract Information
 
 Contract ID : {row.get('Contract_ID','')}
@@ -137,15 +180,22 @@ End Date : {row.get('End_Date','')}
 Auto Renewal : {row.get('Auto_Renewal','')}
 Payment Terms : {row.get('Payment_Terms','')}
 Min Order Value : {row.get('Minimum_Order_Value','')}
-Max Commitment : {row.get('Maximum_Commitment','')}
+Max Commitment : {row.get('Maximum_CommitMENT','')}
 SLA OTIF : {row.get('SLA_On_Time_Delivery','')}
 Quality Target : {row.get('Quality_Target','')}
 Penalty Clause : {row.get('Penalty_Clause','')}
 Document Path : {row.get('Document_Path','')}
 """
+    metadata = {
+        "dataset": "contracts",
+        "contract_id": row.get("Contract_ID",""),
+        "supplier_id": row.get("Supplier_ID",""),
+        "status": row.get("Status",""),
+    }
+    return {"content": content, "metadata": metadata}
 
 def bom_to_document(row):
-    return f"""
+    content = f"""
 BOM Item
 
 BOM ID : {row.get('BOM_ID','')}
@@ -161,6 +211,13 @@ Scrap % : {row.get('Scrap_Percent','')}
 Yield % : {row.get('Yield_Percent','')}
 Plant : {row.get('Plant_ID','')}
 """
+    metadata = {
+        "dataset": "bom",
+        "bom_id": row.get("BOM_ID",""),
+        "finished_product": row.get("Finished_Product_ID",""),
+        "component_id": row.get("Component_ID",""),
+    }
+    return {"content": content, "metadata": metadata}
 
 
 supplier_docs = suppliers.apply(supplier_to_document, axis=1).tolist()
@@ -172,16 +229,23 @@ contract_docs = contracts.apply(contract_to_document, axis=1).tolist()
 bom_docs = bom.apply(bom_to_document, axis=1).tolist()
 
 print("supplier docs:", len(supplier_docs))
-print(supplier_docs[0][:200])
+print(supplier_docs[0]["metadata"])
+print(supplier_docs[0]["content"][:200])
 print("warehouse docs:", len(warehouse_docs))
-print(warehouse_docs[0][:200])
+print(warehouse_docs[0]["metadata"])
+print(warehouse_docs[0]["content"][:200])
 print("plant docs:", len(plant_docs))
-print(plant_docs[0][:200])
+print(plant_docs[0]["metadata"])
+print(plant_docs[0]["content"][:200])
 print("customer docs:", len(customer_docs))
-print(customer_docs[0][:200])
+print(customer_docs[0]["metadata"])
+print(customer_docs[0]["content"][:200])
 print("employee docs:", len(employee_docs))
-print(employee_docs[0][:200])
+print(employee_docs[0]["metadata"])
+print(employee_docs[0]["content"][:200])
 print("contract docs:", len(contract_docs))
-print(contract_docs[0][:200])
+print(contract_docs[0]["metadata"])
+print(contract_docs[0]["content"][:200])
 print("bom docs:", len(bom_docs))
-print(bom_docs[0][:200])
+print(bom_docs[0]["metadata"])
+print(bom_docs[0]["content"][:200])
