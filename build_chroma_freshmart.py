@@ -42,18 +42,15 @@ for path in npz_files:
     for md in metadatas:
         md.setdefault("dataset", name)
 
-    # upsert in batches
+    # add all records in batches using collection.add
     for i in range(0, len(ids), batch_size):
         j = min(i + batch_size, len(ids))
         batch_ids = ids[i:j]
         batch_emb = embeddings[i:j]
         batch_meta = metadatas[i:j]
         batch_docs = docs[i:j]
-        try:
-            collection.upsert(ids=batch_ids, embeddings=batch_emb, metadatas=batch_meta, documents=batch_docs)
-        except Exception:
-            # fallback to add
-            collection.add(ids=batch_ids, embeddings=batch_emb, metadatas=batch_meta, documents=batch_docs)
+        # use add for bulk insert
+        collection.add(ids=batch_ids, embeddings=batch_emb, metadatas=batch_meta, documents=batch_docs)
     print(f"Ingested {len(ids)} vectors from {name}")
 
 # persist if supported
