@@ -26,8 +26,8 @@ def get_chroma_collection():
         ingest_npz_to_collection(collection)
     return collection
 
-@st.cache_data
-def ingest_npz_to_collection(collection):
+@st.cache_resource
+def ingest_npz_to_collection(_collection):
     npz_files = glob.glob(os.path.join(NPZ_DIR, "*.npz"))
     if not npz_files:
         raise FileNotFoundError(f"No NPZ files found in {NPZ_DIR}. Run export_vectors_npz.py first.")
@@ -45,14 +45,14 @@ def ingest_npz_to_collection(collection):
             md.setdefault("dataset", name)
         for i in range(0, len(ids), batch_size):
             j = min(i + batch_size, len(ids))
-            collection.add(
+            _collection.add(
                 ids=ids[i:j],
                 embeddings=embeddings[i:j],
                 metadatas=metadatas[i:j],
                 documents=docs[i:j],
             )
 
-    return collection
+    return _collection
 
 @st.cache_data
 def embed_query(text):
